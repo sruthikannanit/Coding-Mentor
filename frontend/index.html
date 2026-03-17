@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Intelligent Coding Mentor</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f8;
+    margin:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+.container{
+    display:flex;
+    gap:20px;
+}
+
+.problem{
+    width:35%;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+
+.editor-section{
+    width:65%;
+}
+
+#editor{
+    height:400px;
+    border:1px solid #ccc;
+}
+
+button{
+    margin-top:10px;
+    padding:10px 20px;
+    font-size:16px;
+    background:#007bff;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+#output{
+    margin-top:20px;
+    background:black;
+    color:#00ff00;
+    padding:15px;
+    height:150px;
+    overflow:auto;
+    border-radius:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Intelligent Coding Mentor</h1>
+
+<div class="container">
+
+<div class="problem">
+
+<h3>Problem</h3>
+
+<p>
+Write a program to find the sum of numbers from 1 to N.
+</p>
+
+<h4>Example</h4>
+
+<pre>
+Input: 5
+Output: 15
+</pre>
+
+</div>
+
+<div class="editor-section">
+
+<div id="editor"></div>
+
+<button onclick="runCode()">Run Code</button>
+
+<h3>Output</h3>
+<div id="output">Program output will appear here</div>
+
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs/loader.js"></script>
+
+<script>
+
+require.config({
+paths:{vs:'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.1/min/vs'}
+});
+
+require(["vs/editor/editor.main"],function(){
+
+window.editor = monaco.editor.create(document.getElementById('editor'),{
+
+value:`#include <stdio.h>
+
+int main(){
+    int n = 5;
+    int sum = 0;
+
+    for(int i=1;i<=n;i++){
+        sum += i;
+    }
+
+    printf("%d",sum);
+
+    return 0;
+}`,
+
+language:"c",
+theme:"vs-dark"
+
+});
+
+});
+
+async function runCode(){
+
+let code = editor.getValue();
+
+document.getElementById("output").innerText = "Running...";
+
+let response = await fetch("http://127.0.0.1:5000/run",{
+    method:"POST",
+    headers:{
+        "Content-Type":"application/json"
+    },
+    body: JSON.stringify({code:code})
+});
+
+let data = await response.json();
+
+document.getElementById("output").innerText = data.output;
+
+}
+</script>
+
+</body>
+</html>
